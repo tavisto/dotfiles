@@ -29,6 +29,7 @@ xh
 glow                    # markdown renderer
 just                    # command runner
 plocate                 # locate
+wl-clipboard            # wl-copy/wl-paste — backs pbcopy/pbpaste aliases (Wayland)
 
 ## Git
 git
@@ -78,11 +79,13 @@ cni-plugins             # required for Podman networking
 k3d-bin                 # AUR — k3s in containers, matches remote clusters
 dive                    # AUR — inspect container image layers
 ollama
+nono-ai-bin             # AUR AI agent sandbox tool
 
 ## Linters & Dev Tools
 shellcheck
 shfmt
 yamllint
+pre-commit
 jq
 go-yq                   # yq
 jsonnet                 # AUR — pin to avoid go-jsonnet/go-jsonnet-git prompts

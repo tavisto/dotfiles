@@ -71,3 +71,7 @@ abbr -a myip 'xh https://ifconfig.co/json'
 abbr -a gitroot 'pushd (git root)'
 alias dig='dig +noall +answer'
 alias tree='tree -Cp -L 2'
+
+## Aliases — macOS clipboard parity (Wayland; install: paru -S wl-clipboard)
+alias pbcopy='wl-copy'
+alias pbpaste='wl-paste'
