@@ -75,6 +75,22 @@ EXCLUDES=(
   --exclude /usr/share/ollama
   --exclude /var/lib/ollama
   --exclude '/home/*/.ollama'
+  # steam config / games (re-downloadable)
+  --exclude '/home/*/.steam'
+  --exclude '/home/*/.local/Steam'
+  --exclude '/home/*/.local/share/Steam'
+  # flatpak apps / runtimes (reinstallable from the flatpak list in the repo)
+  --exclude /var/lib/flatpak
+  --exclude '/home/*/.local/share/flatpak'
+  # electron app caches / self-updating app bundles (keep logins and settings)
+  --exclude '/home/*/.config/discord/app-*'
+  --exclude '/home/*/.config/discord/*Cache'
+  --exclude '/home/*/.config/Slack/*Cache'
+  # re-downloadable binaries / runtimes
+  --exclude '/home/*/.local/share/claude/versions'
+  --exclude '/home/*/.local/share/lutris/runtime'
+  # backed up to the NAS separately
+  --exclude '/home/*/Emulation'
 )
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
