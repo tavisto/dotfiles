@@ -8,22 +8,25 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 BREW=$(command -v brew)
+status=0
+
+# Update first so bundle resolves formulae against fresh metadata
+echo "Updating Homebrew..."
+if ! "$BREW" update; then
+    echo "Error: Failed to update Homebrew" >&2
+    exit 1
+fi
 
 if [ ! -f "Brewfile" ]; then
     echo "Warning: Brewfile not found in current directory" >&2
     echo "Skipping bundle installation..."
 else
     echo "Installing packages from Brewfile..."
+    # Keep going on failure so upgrade/cleanup still run; report at the end
     if ! "$BREW" bundle; then
-        echo "Error: Failed to install packages from Brewfile" >&2
-        exit 1
+        echo "Warning: Some Brewfile dependencies failed to install" >&2
+        status=1
     fi
-fi
-
-echo "Updating Homebrew..."
-if ! "$BREW" update; then
-    echo "Error: Failed to update Homebrew" >&2
-    exit 1
 fi
 
 echo "Upgrading installed packages..."
@@ -36,6 +39,11 @@ echo "Cleaning up old versions..."
 if ! "$BREW" cleanup; then
     echo "Error: Failed to cleanup old versions" >&2
     exit 1
+fi
+
+if [ "$status" -ne 0 ]; then
+    echo "Homebrew setup finished with bundle errors (see above)" >&2
+    exit "$status"
 fi
 
 echo "Homebrew setup completed successfully!"

@@ -1,6 +1,5 @@
 #!/usr/bin/env zsh
 
-
 # Do the PATH manipulation here after the OS level stuff has already run
 # Go dog go
 export GOPATH="$HOME/src/go"
@@ -38,9 +37,9 @@ source $ZDOTDIR/aliases.zsh
 bindkey -v
 export KEYTIMEOUT=1
 
-# Reverse history search
-bindkey '^R' history-incremental-search-pattern-backward
-bindkey '^r' history-incremental-search-backward
+# # Reverse history search
+# bindkey '^R' history-incremental-search-pattern-backward
+# bindkey '^r' history-incremental-search-backward
 
 autoload -Uz edit-command-line
 zle -N edit-command-line
@@ -91,36 +90,16 @@ autoload zfortune && zfortune
 # Source any local configs
 test -e "${ZDOTDIR}/local.zsh" && source "${ZDOTDIR}/local.zsh"
 
-
-# Add local bin
-export PATH="$PATH:${HOME}/bin:$PATH"
-
-# Set up homebrew
-eval $(/opt/homebrew/bin/brew shellenv)
-
-# Set up asdf
-export ASDF_DATA_DIR="$XDG_CONFIG_HOME/asdf"
-export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/opt/homebrew/share/google-cloud-sdk/path.zsh.inc' ]; then . '/opt/homebrew/share/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]; then . '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc'; fi
-
-# Set up History stuff
-setopt HIST_SAVE_NO_DUPS   # Do not write a duplicate event to the history file.
 setopt NO_CASE_GLOB        # Make all globs ignore case
-#setopt SHARE_HISTORY       # share history across multiple zsh sessions
-setopt APPEND_HISTORY      # append to history
-#setopt INC_APPEND_HISTORY  # adds commands as they are typed, not at shell exit
 setopt CORRECT             # Enable correction during commands
 
 # Source atuin if it's installed
 if type atuin &>/dev/null
 then
-  if [[ -f "${ZDOTDIR}/atuin.zsh" ]]; then
-    source "${ZDOTDIR}/atuin.zsh"
-  fi
-  eval $(atuin init zsh)
+  eval "$(atuin init zsh)"
+else
+  # Set up History stuff if atuin isn't installed
+  setopt HIST_SAVE_NO_DUPS   # Do not write a duplicate event to the history file.
+  setopt APPEND_HISTORY      # append to history
+  setopt INC_APPEND_HISTORY  # adds commands as they are typed, not at shell exit
 fi
