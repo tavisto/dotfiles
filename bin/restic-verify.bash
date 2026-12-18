@@ -34,7 +34,7 @@ if [[ -z "${RESTIC_INHIBITED:-}" ]] && command -v systemd-inhibit >/dev/null; th
   exec systemd-inhibit --what=sleep:idle --why="restic verify (check --read-data)" --mode=block "$0" "$@"
 fi
 
-source "$(dirname "${BASH_SOURCE[0]}")/restic-env.bash"
+source "$(dirname "${BASH_SOURCE[0]}")/restic-env.bash" || exit 1
 
 READ_DATA_MODE="${READ_DATA_MODE:-full}"
 ETC_FILE="${ETC_FILE:-/etc/fstab}"

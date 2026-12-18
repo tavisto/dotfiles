@@ -47,7 +47,7 @@ fi
 
 # --- Credentials + repo URL (from 1Password, shared with the verify script) --
 echo "==> Reading credentials from 1Password"
-source "$(dirname "${BASH_SOURCE[0]}")/restic-env.bash"
+source "$(dirname "${BASH_SOURCE[0]}")/restic-env.bash" || exit 1
 
 # --- What to back up --------------------------------------------------------
 PATHS=(

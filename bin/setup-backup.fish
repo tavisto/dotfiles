@@ -9,6 +9,8 @@
 # backup/verify scripts source. Keep the two in sync.
 #
 # Field mapping verified against the actual 1Password item:
+#   repository      -> repo URL (rest:https://<host>:<port>/<repo>), kept out
+#                      of this public repo
 #   username        -> REST server user (boromir)
 #   password        -> REST server (htpasswd) password
 #   encryption-pass -> repo encryption key (unrecoverable if lost)
@@ -24,6 +26,10 @@ end
 
 set -l _item "op://Private/BoromirResticBackup"
 
+set -l _repo (op read "$_item/repository"); or begin
+    echo "ERROR: op read failed (repository) -- unlock 1Password / enable CLI integration." >&2
+    return 1
+end
 set -l _user (op read "$_item/username"); or begin
     echo "ERROR: op read failed (username) -- unlock 1Password / enable CLI integration." >&2
     return 1
@@ -37,12 +43,12 @@ set -l _key (op read "$_item/encryption-pass"); or begin
     return 1
 end
 
-if test -z "$_user"; or test -z "$_pass"; or test -z "$_key"
+if test -z "$_repo"; or test -z "$_user"; or test -z "$_pass"; or test -z "$_key"
     echo "ERROR: one or more credentials came back empty from 1Password." >&2
     return 1
 end
 
-set -gx RESTIC_REPOSITORY "rest:https://fangorn.home.tavisto.net:30248/boromir"
+set -gx RESTIC_REPOSITORY $_repo
 set -gx RESTIC_REST_USERNAME $_user
 set -gx RESTIC_REST_PASSWORD $_pass
 set -gx RESTIC_PASSWORD $_key

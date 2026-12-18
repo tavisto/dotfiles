@@ -8,30 +8,38 @@
 # is defined in exactly one place.
 #
 # Field mapping verified against the actual 1Password item:
+#   repository      -> repo URL (rest:https://<host>:<port>/<repo>), kept out
+#                      of this public repo
 #   username        -> REST server user (boromir)
 #   password        -> REST server (htpasswd) password
 #   encryption-pass -> repo encryption key (unrecoverable if lost)
 #
 # Requires the 1Password CLI 'op' with an unlocked session (desktop-app CLI
-# integration, or `op signin`). If op can't read a secret, this fails loudly.
+# integration, or `op signin`). If op can't read a secret, sourcing this file
+# fails (non-zero) and exports nothing, so callers should `source ... || exit 1`.
 
-# Return-or-exit helper so this works whether sourced or (mis)executed.
-_re_fail() { echo "ERROR: $1" >&2; return 1 2>/dev/null || exit 1; }
+_restic_env_load() {
+  local item="op://Private/BoromirResticBackup"
+  local repo user pass key
 
-command -v op >/dev/null || _re_fail "1Password CLI 'op' not found."
+  command -v op >/dev/null || { echo "ERROR: 1Password CLI 'op' not found." >&2; return 1; }
 
-export RESTIC_REPOSITORY="rest:https://fangorn.home.tavisto.net:30248/boromir"
+  repo="$(op read "${item}/repository")" \
+    || { echo "ERROR: op read failed (repository) -- unlock 1Password / enable CLI integration." >&2; return 1; }
+  user="$(op read "${item}/username")" || { echo "ERROR: op read failed (username)." >&2; return 1; }
+  pass="$(op read "${item}/password")" || { echo "ERROR: op read failed (password)." >&2; return 1; }
+  key="$(op read "${item}/encryption-pass")" || { echo "ERROR: op read failed (encryption-pass)." >&2; return 1; }
 
-_re_item="op://Private/BoromirResticBackup"
-RESTIC_REST_USERNAME="$(op read "${_re_item}/username")" \
-  || _re_fail "op read failed (username) -- unlock 1Password / enable CLI integration."
-RESTIC_REST_PASSWORD="$(op read "${_re_item}/password")" \
-  || _re_fail "op read failed (password)."
-RESTIC_PASSWORD="$(op read "${_re_item}/encryption-pass")" \
-  || _re_fail "op read failed (encryption-pass)."
-export RESTIC_REST_USERNAME RESTIC_REST_PASSWORD RESTIC_PASSWORD
+  [[ -n "$repo" && -n "$user" && -n "$pass" && -n "$key" ]] \
+    || { echo "ERROR: one or more credentials came back empty from 1Password." >&2; return 1; }
 
-[[ -n "$RESTIC_REST_USERNAME" && -n "$RESTIC_REST_PASSWORD" && -n "$RESTIC_PASSWORD" ]] \
-  || _re_fail "one or more credentials came back empty from 1Password."
+  export RESTIC_REPOSITORY="$repo" RESTIC_REST_USERNAME="$user" \
+    RESTIC_REST_PASSWORD="$pass" RESTIC_PASSWORD="$key"
+}
 
-unset _re_item
+# A top-level return ends the source with a failure; exit covers (mis)execution.
+if ! _restic_env_load; then
+  unset -f _restic_env_load
+  return 1 2>/dev/null || exit 1
+fi
+unset -f _restic_env_load
