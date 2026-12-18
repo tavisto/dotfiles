@@ -11,6 +11,14 @@
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+SOURCE="$DOTFILES/home"
+
+# A checkout from before the chezmoi layout has no home/. Pointing chezmoi at
+# the repo root instead would treat every top-level file as a dotfile for $HOME.
+if [ ! -d "$SOURCE" ]; then
+    echo "Error: $SOURCE does not exist; this checkout predates the chezmoi layout." >&2
+    exit 1
+fi
 
 if ! command -v chezmoi >/dev/null 2>&1; then
     echo "Error: chezmoi is not installed (pacman/brew: chezmoi, Ubuntu: sh -c \"\$(curl -fsLS get.chezmoi.io)\")" >&2
@@ -21,10 +29,10 @@ fi
 config="${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/chezmoi.toml"
 if [ ! -f "$config" ]; then
     mkdir -p "$(dirname "$config")"
-    printf 'sourceDir = "%s"\n' "$DOTFILES" > "$config"
+    printf 'sourceDir = "%s"\n' "$SOURCE" > "$config"
 fi
 
-chezmoi() { command chezmoi --source "$DOTFILES" "$@"; }
+chezmoi() { command chezmoi --source "$SOURCE" "$@"; }
 
 if [ -z "$(chezmoi status)" ]; then
     echo "Dotfiles are up to date."
