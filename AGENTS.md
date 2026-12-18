@@ -18,7 +18,7 @@ This is a personal dotfiles repository containing shell configurations, terminal
 - `.zshenv` - Environment variables and XDG directory configuration
 - `aliases.zsh` - Command aliases including modern CLI tool replacements
 - `wezterm.lua` - Terminal emulator configuration with custom keybindings and themes
-- `.gitconfig` - Git configuration with delta diff viewer and signing setup
+- `home/dot_config/git/config.tmpl` - Git configuration with delta diff viewer and signing setup (installed as `~/.config/git/config`)
 - `.tool-versions` - ASDF version manager configuration for multiple runtime environments
 
 ## Common Development Tasks

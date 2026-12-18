@@ -120,13 +120,21 @@ BANNER
     t_bin_link() { [ "$(readlink "$HOME/bin")" = "$HOME/src/github.com/tavisto/dotfiles/bin" ]; }
     t_files_present() {
         local f
-        for f in .gitconfig .config/fish/config.fish .config/fish/tips.txt .config/starship.toml \
+        for f in .config/git/config .config/git/ignore .config/fish/config.fish .config/fish/tips.txt .config/starship.toml \
             .config/atuin/config.toml .config/ghostty/config .config/git/allowed_signers .config/bat/config; do
             [ -f "$HOME/$f" ] || { echo "missing $f" >&2; return 1; }
         done
     }
     t_os_rules() { [ ! -e "$HOME/.config/lsd" ] && [ ! -e "$HOME/.config/wezterm" ]; }
-    t_signer_path() { grep -q 'program = /opt/1Password/op-ssh-sign' "$HOME/.gitconfig"; }
+    t_git_xdg() {
+        [ "$(git config --global --get gpg.ssh.program)" = /opt/1Password/op-ssh-sign ] || return 1
+        [ ! -e "$HOME/.gitconfig" ] || return 1
+        local d
+        d="$(mktemp -d)"
+        git -C "$d" init -q
+        touch "$d/CLAUDE.md"
+        git -C "$d" check-ignore -q CLAUDE.md
+    }
     t_verify() { chezmoi verify; }
     t_idempotent() {
         local out
@@ -154,7 +162,7 @@ BANNER
     check_user "home bin dir links back to the repo"    t_bin_link
     check_user "managed files are in place"               t_files_present
     check_user "per-OS rules skip lsd and wezterm"        t_os_rules
-    check_user "gitconfig has the 1Password signer path"  t_signer_path
+    check_user "git reads XDG config, signer path, global ignore"  t_git_xdg
     check_user "chezmoi verify is clean"                  t_verify
     check_user "second apply reports up to date"          t_idempotent
     check_user "fish greeting is exactly two lines"       t_greeting

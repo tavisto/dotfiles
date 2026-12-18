@@ -1,0 +1,14 @@
+.DS_Store
+*.swp
+*.pyc
+*.egg-info/
+build/
+
+# Agent and editor state
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+.cursor/
+.opencode/
+.vscode/

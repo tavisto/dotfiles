@@ -36,8 +36,9 @@ chezmoi diff              # what would change
 chezmoi re-add            # pull edits made directly in ~ back into home/
 ```
 
-- Naming follows chezmoi: `home/dot_config/fish/config.fish` becomes `~/.config/fish/config.fish`; `.tmpl` files are templates (`dot_gitconfig.tmpl` picks the 1Password signer path per OS).
+- Naming follows chezmoi: `home/dot_config/fish/config.fish` becomes `~/.config/fish/config.fish`; `.tmpl` files are templates (`dot_config/git/config.tmpl` picks the 1Password signer path per OS).
 - Per-OS selection lives in `home/.chezmoiignore` (Linux skips lsd and wezterm, other systems skip fish).
+- `home/.chezmoiremove` lists old paths (`~/.gitconfig`, `~/.gitignore`) that chezmoi deletes on apply. Git reads its config and global ignore from `~/.config/git/`.
 - `~/bin` is a symlink back to this repo's `bin/` (`home/symlink_bin.tmpl`), so scripts keep finding the repo.
 - The first apply overwrites a differing file at a managed path, which is why the helper shows the diff first. Files chezmoi does not manage are never touched, and a managed file you edited locally prompts instead of being clobbered.
 - Not yet migrated: the legacy bash and zsh files in the repo root, which are retiring (Vikunja: dotfiles project).
@@ -59,7 +60,7 @@ chezmoi re-add            # pull edits made directly in ~ back into home/
 | `bin/` | Utility scripts for setup, K8s, Ollama, npm, Git, DNS, and more (see below) |
 | `docs/` | Notes on non-obvious fixes/setups (see below) |
 | `.config/` | App-level config: WezTerm terminal, Starship prompt, etc. |
-| `.gitconfig` | Git config with Delta as diff viewer, signing keys, aliases (`glog`, `vlog`, `klog`) |
+| `home/dot_config/git/` | Git config (Delta as diff viewer, SSH signing, aliases `glog`, `vlog`, `klog`) and the global ignore |
 | `.tool-versions` | ASDF version pins across Go 1.24, Node 23, Python 3.12, Ruby 3.3, Rust 1.89, Terraform/OpenTofu |
 | `requirements.txt` | Python dev tools for linting (ruff, flake8, mypy, etc.) |
 

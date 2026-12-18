@@ -43,7 +43,7 @@ RESTORE_TARGET="${RESTORE_TARGET:-/tmp/restore-verify}"
 # --- pick a stable, pre-existing /home file if none was given ---------------
 if [[ -z "${HOME_FILE:-}" ]]; then
   for c in "$HOME/.bashrc" "$HOME/.profile" "$HOME/.config/fish/config.fish" \
-           "$HOME/.gitconfig" "$HOME/.bash_profile"; do
+           "$HOME/.config/git/config" "$HOME/.bash_profile"; do
     [[ -f "$c" ]] && { HOME_FILE="$c"; break; }
   done
 fi
