@@ -117,6 +117,7 @@ Installed and managed via ASDF (see `.tool-versions`):
 | [k3d-recreate.sh](bin/k3d-recreate.sh) | Recreate a k3d cluster on rootless Podman with the env var and kubelet feature gate it needs (see [docs/k3d-rootless-podman.md](docs/k3d-rootless-podman.md)) |
 | [npm-global-dump.sh](bin/npm-global-dump.sh) | Dumps currently installed global npm packages into a `package.json` for backup/restore |
 | [npm-global.sh](bin/npm-global.sh) | Installs all packages listed in a `package.json` globally (`npm install -g`) |
+| [test-fresh-arch.sh](bin/test-fresh-arch.sh) | Fresh-machine test: clones the committed branch into a CachyOS container (docker or podman), runs the real bootstrap, and asserts on the result. `-m config\|quick\|full` picks how much to install, `-i` skips the checks and drops you into fish on a bare fresh box |
 | [test-models.sh](bin/test-models.sh) | Benchmark local Ollama models: runs a fibonacci completion prompt, reports latency (ms) and throughput (tokens/sec) |
 | [ubuntu-setup.sh](bin/ubuntu-setup.sh) | One-command Ubuntu bootstrap: installs neovim/fzf, clones nvim config, runs `PackUpdate` |
 | [x-man-page.sh](bin/x-man-page.sh) | Quick helper to look up man pages with section numbers (e.g. `x-man-page.sh 5 date`) |
