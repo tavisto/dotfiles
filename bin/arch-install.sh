@@ -16,4 +16,5 @@ if ! command -v paru >/dev/null 2>&1; then
     exit 1
 fi
 
-grep -v '^#' "$ARCHFILE" | grep -v '^$' | sed 's/[[:space:]]*#.*//' | sed 's/[[:space:]]*$//' | paru -S --needed --noconfirm -
+mapfile -t packages < <(sed -e 's/[[:space:]]*#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$ARCHFILE")
+paru -S --needed --noconfirm "${packages[@]}"
