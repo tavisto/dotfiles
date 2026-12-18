@@ -1,10 +1,13 @@
 source /usr/share/cachyos-fish-config/cachyos-config.fish
 
-# overwrite greeting
-# potentially disabling fastfetch
-#function fish_greeting
-#    # smth smth
-#end
+## Greeting: two lines max. System info, then one random tip from tips.txt.
+function fish_greeting
+    set -l pretty (string replace -r '^PRETTY_NAME="?([^"]*)"?$' '$1' (string match 'PRETTY_NAME=*' < /etc/os-release))
+    set_color brblack
+    echo "$pretty, "(uptime -p)
+    shuf -n1 $__fish_config_dir/tips.txt
+    set_color normal
+end
 
 ## XDG
 set -gx XDG_CONFIG_HOME "$HOME/.config"
@@ -71,3 +74,7 @@ abbr -a myip 'xh https://ifconfig.co/json'
 abbr -a gitroot 'pushd (git root)'
 alias dig='dig +noall +answer'
 alias tree='tree -Cp -L 2'
+
+## Aliases — macOS clipboard parity (Wayland; install: paru -S wl-clipboard)
+alias pbcopy='wl-copy'
+alias pbpaste='wl-paste'

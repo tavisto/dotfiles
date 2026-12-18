@@ -1,17 +1,11 @@
 #!/usr/bin/env bash
 
 # Compare Archfile against installed packages
-# Usage: arch-diff.sh [path/to/Archfile]
+# Usage: arch-diff.sh [-w|--workstation] [path/to/Archfile]
+#   -w  also count Archfile.workstation as wanted
 
 DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
-ARCHFILE="${1:-$DOTFILES/Archfile}"
-
-if [ ! -f "$ARCHFILE" ]; then
-    echo "Error: Archfile not found at $ARCHFILE" >&2
-    exit 1
-fi
-
-wanted=$(grep -v '^#' "$ARCHFILE" | grep -v '^$' | sed 's/[[:space:]]*#.*//' | sed 's/[[:space:]]*$//' | sort)
+wanted=$("$DOTFILES/bin/arch-packages.sh" "$@" | sort) || exit 1
 installed=$(pacman -Qq | sort)
 
 missing=$(comm -23 <(echo "$wanted") <(echo "$installed"))

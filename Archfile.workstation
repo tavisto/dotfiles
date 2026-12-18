@@ -1,0 +1,31 @@
+# Arch/CachyOS packages that turn a development machine into a full desktop
+# workstation: GUI apps, terminals, fonts, local AI and builds too heavy for a
+# bare dev box. Installed on top of Archfile with:
+#   bin/arch-install.sh --workstation
+
+## Terminals
+alacritty
+ghostty
+
+## Applications (GUI)
+firefox
+discord
+slack-desktop            # AUR
+element-desktop
+obsidian
+meld
+herdr-app-bin           # AUR: Herdr desktop app
+herdr-core-bin          # AUR: Herdr desktop runtime
+solidcraft              # AUR: parametric CAD, a long Rust build from source
+haruna                   # media player
+vlc-plugins-all          # vlc
+openra                   # game
+shelly
+
+## Local AI
+ollama
+
+## Fonts (install via pacman or nerd-fonts AUR)
+# ttf-firacode-nerd
+ttf-hack-nerd
+ttf-meslo-nerd

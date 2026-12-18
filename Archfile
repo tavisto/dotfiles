@@ -1,12 +1,12 @@
-# Arch/CachyOS package list — parallel to Brewfile for Linux installs
+# Arch/CachyOS packages for a development machine, parallel to Brewfile.
+# GUI apps, terminals, fonts and heavy builds live in Archfile.workstation.
 #
-# Install all packages:
-#   grep -v '^#' Archfile | grep -v '^$' | paru -S --needed -
-#
-# Install pacman-only (no AUR):
-#   grep -v '^#' Archfile | grep -v '^$' | grep -v '# AUR' | sudo pacman -S --needed -
+# Install:
+#   bin/arch-install.sh                  # this file
+#   bin/arch-install.sh --workstation    # this file plus Archfile.workstation
 
 ## Shell & Prompt
+chezmoi
 starship
 atuin
 zoxide
@@ -27,8 +27,11 @@ duf                     # disk usage
 fastfetch               # system info
 xh
 glow                    # markdown renderer
+herdr-bin               # AUR: supervise coding agents
+mermaid-ascii-git       # AUR: render Mermaid in the terminal
 just                    # command runner
 plocate                 # locate
+wl-clipboard            # wl-copy/wl-paste — backs pbcopy/pbpaste aliases (Wayland)
 
 ## Git
 git
@@ -49,7 +52,7 @@ rust-analyzer                  # rust_analyzer
 jedi-language-server           # jedi_language_server (Python)
 yaml-language-server           # yamlls
 bash-language-server           # bashls
-helm-ls                        # AUR — helm_ls
+helm-ls-bin                    # AUR — helm_ls; the source build's checkdepends want yaml-language-server>=2.0.0 (repo has 1.x)
 vscode-langservers-extracted   # AUR — jsonls, html, cssls, eslint
 marksman                       # markdown
 tree-sitter-cli                # nvim-treesitter parser builds
@@ -77,41 +80,22 @@ netavark                # container network stack (podman dependency — pin to 
 cni-plugins             # required for Podman networking
 k3d-bin                 # AUR — k3s in containers, matches remote clusters
 dive                    # AUR — inspect container image layers
-ollama
+nono-ai-bin             # AUR AI agent sandbox tool
 
 ## Linters & Dev Tools
 shellcheck
 shfmt
 yamllint
+pre-commit
+openspec                # AUR: OpenSpec CLI
 jq
 go-yq                   # yq
 jsonnet                 # AUR — pin to avoid go-jsonnet/go-jsonnet-git prompts
 aspell
-cowsay
-fortune-mod
 
-## Terminals
-alacritty
-ghostty
-
-## Applications (GUI)
+## 1Password (the git signer comes from the GUI package)
 1password                # AUR
 1password-cli            # AUR — op
-firefox
-discord
-slack-desktop            # AUR
-element-desktop
-obsidian
-meld
-haruna                   # media player
-vlc-plugins-all          # vlc
-openra                   # game
-shelly
 
 ## Networking
 tailscale
-
-## Fonts (install via pacman or nerd-fonts AUR)
-# ttf-firacode-nerd
-ttf-hack-nerd
-ttf-meslo-nerd

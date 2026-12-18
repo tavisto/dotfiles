@@ -17,14 +17,32 @@ brew upgrade         # update everything
 `paru` ships with CachyOS; on plain Arch install it first. Then:
 
 ```sh
-./bin/arch-setup.sh     # full bootstrap: Archfile + Flatfile + services + k3d + ollama
-./bin/arch-install.sh   # packages only (Archfile -> paru --needed)
+./bin/arch-setup.sh     # full workstation bootstrap: both Archfiles + Flatfile + services + k3d + ollama
+./bin/arch-install.sh   # core packages (Archfile -> paru --needed); add --workstation for GUI apps and heavy builds
 ./bin/flatpak-install.sh # flatpak apps only (Flatfile -> Flathub)
-./bin/arch-diff.sh      # show drift between Archfile and installed packages
-./bin/movin.sh -b       # link dotfiles into ~ (backs up existing with -b, or -c to clean first)
+./bin/arch-diff.sh      # show drift between the Archfile(s) and installed packages (also takes --workstation)
+./bin/arch-packages.sh  # print the package names from the Archfile(s), one per line
+./bin/dotfiles-apply.sh # place dotfiles in ~ with chezmoi (shows the diff, asks first)
 ```
 
-`Archfile` tracks pacman/AUR packages (including Neovim language servers) and `Flatfile` tracks Flathub apps — both are the source of truth for a re-image.
+`Archfile` tracks the pacman/AUR packages for a development machine (including Neovim language servers). `Archfile.workstation` adds GUI apps, terminals, fonts, local AI and builds too heavy for a bare dev box. `Flatfile` tracks Flathub apps. Together they are the source of truth for a re-image.
+
+## Dotfiles
+
+Dotfiles are managed by [chezmoi](https://www.chezmoi.io/) (a single Go binary: `pacman -S chezmoi`, `brew install chezmoi`, or `sh -c "$(curl -fsLS get.chezmoi.io)"` on Ubuntu). `.chezmoiroot` points chezmoi at `home/`, which holds only what lands in `~`; everything else in the repo root (scripts, package lists, docs) stays out of it.
+
+```sh
+./bin/dotfiles-apply.sh   # preview the diff, confirm, apply (run from your main checkout)
+chezmoi diff              # what would change
+chezmoi re-add            # pull edits made directly in ~ back into home/
+```
+
+- Naming follows chezmoi: `home/dot_config/fish/config.fish` becomes `~/.config/fish/config.fish`; `.tmpl` files are templates (`dot_config/git/config.tmpl` picks the 1Password signer path per OS).
+- Per-OS selection lives in `home/.chezmoiignore` (Linux skips lsd and wezterm, other systems skip fish).
+- `home/.chezmoiremove` lists old paths (`~/.gitconfig`, `~/.gitignore`) that chezmoi deletes on apply. Git reads its config and global ignore from `~/.config/git/`.
+- `~/bin` is a symlink back to this repo's `bin/` (`home/symlink_bin.tmpl`), so scripts keep finding the repo.
+- The first apply overwrites a differing file at a managed path, which is why the helper shows the diff first. Files chezmoi does not manage are never touched, and a managed file you edited locally prompts instead of being clobbered.
+- Not yet migrated: the legacy bash and zsh files in the repo root, which are retiring (Vikunja: dotfiles project).
 
 ## Prerequisites
 
@@ -37,13 +55,14 @@ brew upgrade         # update everything
 | Path | What it does |
 |---|---|
 | `Brewfile` | Homebrew taps, CLI tools, and cask apps — the single source of truth for `brew bundle` (macOS) |
-| `Archfile` | Arch/CachyOS pacman + AUR packages, including Neovim language servers — source of truth for `arch-install.sh` |
+| `Archfile` | Core Arch/CachyOS pacman + AUR packages for a dev machine, including Neovim language servers; source of truth for `arch-install.sh` |
+| `Archfile.workstation` | GUI apps, terminals, fonts, local AI and long builds; installed with `arch-install.sh --workstation` |
 | `Flatfile` | Flathub application IDs — source of truth for `flatpak-install.sh` |
 | `zsh/` | Shell config: `.zshenv`, `.zshrc`, aliases, login/logout, plus a fortune utility and custom completion |
 | `bin/` | Utility scripts for setup, K8s, Ollama, npm, Git, DNS, and more (see below) |
 | `docs/` | Notes on non-obvious fixes/setups (see below) |
 | `.config/` | App-level config: WezTerm terminal, Starship prompt, etc. |
-| `.gitconfig` | Git config with Delta as diff viewer, signing keys, aliases (`glog`, `vlog`, `klog`) |
+| `home/dot_config/git/` | Git config (Delta as diff viewer, SSH signing, aliases `glog`, `vlog`, `klog`) and the global ignore |
 | `.tool-versions` | ASDF version pins across Go 1.24, Node 23, Python 3.12, Ruby 3.3, Rust 1.89, Terraform/OpenTofu |
 | `requirements.txt` | Python dev tools for linting (ruff, flake8, mypy, etc.) |
 
@@ -95,13 +114,13 @@ Installed and managed via ASDF (see `.tool-versions`):
 | [fastgpt.sh](bin/fastgpt.sh) | Query Kagi FastGPT API, pipe through glow for pretty terminal output |
 | [fix-ollama-mlx.sh](bin/fix-ollama-mlx.sh) | Post-brew-upgrade fix: symlink MLX libraries into ollama's cellar path and restart service |
 | [fix-repo-author.sh](bin/fix-repo-author.sh) | Rewrite old author/committer email across all branches and tags via `git filter-branch` |
-| [install-dotfiles.sh](bin/install-dotfiles.sh) | SCP dotfiles tarball to a remote host and run `movin.sh` to symlink configs |
+| [dotfiles-apply.sh](bin/dotfiles-apply.sh) | Apply the dotfiles in `home/` to `~` with chezmoi: points chezmoi at this checkout, previews the diff, asks before applying (`-y` skips) |
 | [k8s-context-do.sh](bin/k8s-context-do.sh) | List pods by node label, with optional `--context` flag for kubeconfig contexts |
 | [k8s-pods-by-node.sh](bin/k8s-pods-by-node.sh) | Core K8s helper: lists pods per node (excludes DaemonSets), accepts `-c` context flag |
 | [k3d-recreate.sh](bin/k3d-recreate.sh) | Recreate a k3d cluster on rootless Podman with the env var and kubelet feature gate it needs (see [docs/k3d-rootless-podman.md](docs/k3d-rootless-podman.md)) |
-| [movin.sh](bin/movin.sh) | Dotfiles linker — backs up existing files (`-b`) or cleans them (`-c`) before symlinking everything from this repo into `~` |
 | [npm-global-dump.sh](bin/npm-global-dump.sh) | Dumps currently installed global npm packages into a `package.json` for backup/restore |
 | [npm-global.sh](bin/npm-global.sh) | Installs all packages listed in a `package.json` globally (`npm install -g`) |
+| [test-fresh-arch.sh](bin/test-fresh-arch.sh) | Fresh-machine test: clones the committed branch into a CachyOS container (docker or podman), runs the real bootstrap, and asserts on the result. `-m config\|quick\|full` picks how much to install, `-i` skips the checks and drops you into fish on a bare fresh box |
 | [test-models.sh](bin/test-models.sh) | Benchmark local Ollama models: runs a fibonacci completion prompt, reports latency (ms) and throughput (tokens/sec) |
 | [ubuntu-setup.sh](bin/ubuntu-setup.sh) | One-command Ubuntu bootstrap: installs neovim/fzf, clones nvim config, runs `PackUpdate` |
 | [x-man-page.sh](bin/x-man-page.sh) | Quick helper to look up man pages with section numbers (e.g. `x-man-page.sh 5 date`) |

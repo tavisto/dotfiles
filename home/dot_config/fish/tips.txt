@@ -1,0 +1,137 @@
+fish: Alt-e opens the current command line in $EDITOR (nvim). Long pipelines deserve a real editor.
+fish: Alt-s puts sudo in front of the command line, or in front of the last command if the line is empty.
+fish: Ctrl-f accepts the whole autosuggestion, Alt-f accepts just one word of it.
+fish: Alt-. pastes the last argument of the previous command, repeat to walk further back (bash's !$).
+fish: Alt-h opens the man page for the command under the cursor.
+fish: Alt-Left and Alt-Right walk back and forward through directories you have visited.
+fish: Alt-p appends "&| less" so you can page the output of whatever you just typed.
+fish: funced name edits a function, funcsave name writes it to ~/.config/fish/functions.
+fish: abbr expands as you type, so history keeps the real command instead of the shortcut.
+fish: fish_key_reader shows what a key press actually sends, handy for writing bindings.
+fish: history delete --contains foo removes a typo or a leaked secret from history.
+fish: $pipestatus holds the exit code of every stage in the last pipeline, not just the final one.
+fish: set --show var prints a variable's scope and where it was set. Good for "why is this empty".
+fish: type -a name lists every definition of a command: function, alias, binary, in lookup order.
+fish: string replace, match and split cover most of what you would reach for sed, cut and grep for.
+fish: fish_config opens a browser UI for themes and prompts.
+fish: cd - jumps back to the previous directory, prevd and nextd do the same with history.
+atuin: Ctrl-r opens history search. Press it again to cycle global, host, session and directory filters.
+atuin: Tab in the search UI drops the command on the prompt for editing instead of running it.
+atuin: atuin stats shows your most used commands. Candidates for abbreviations.
+atuin: atuin search --cwd . --exit 0 term finds commands that worked, in this directory, matching term.
+zoxide: z foo jumps to the best match, z foo bar requires both words to match.
+zoxide: zi picks a directory interactively with fzf, z - goes back to the previous one.
+zoxide: zoxide query -ls lists known directories with scores, zoxide remove path forgets one.
+eza: eza -T -L2 --git-ignore draws a two level tree and skips anything gitignored.
+eza: eza -l --git shows the git status of each file in the listing.
+eza: eza -l --sort=modified puts the newest file last, right where your eyes are.
+eza: lta is a full depth tree. Add -L 2 before you run it in a big directory.
+bat: bat -r 10:30 file prints only lines 10 to 30. bat -p drops the decorations for copy and paste.
+bat: bat --list-themes previews every theme, and man pages here already render through bat.
+fd: fd -e md finds by extension, fd -H -I includes hidden and gitignored files.
+fd: fd -e log -x rm {} runs a command per match, -X runs it once with every match as arguments.
+rg: rg -l foo lists files with a match, rg -c foo counts matches per file.
+rg: rg -t py foo searches one file type, rg --type-list shows every type it knows.
+rg: rg -g '!vendor' foo excludes a glob, rg -uu foo includes ignored and hidden files.
+rg: rg foo -r bar previews a replacement without touching any file.
+rg: rg -C3 foo shows three lines of context around each match.
+fzf: Ctrl-r, Ctrl-t and Alt-c are only bound if you source its key bindings. Atuin owns Ctrl-r here.
+jq: jq -r '.[]' prints raw strings with no quotes, jq -c prints one compact object per line.
+jq: jq 'map(select(.x > 1))' filters an array, jq 'keys' lists the keys when you are exploring.
+yq: yq -i '.a.b = "c"' file.yaml edits YAML in place and keeps your comments.
+yq: yq -o json file.yaml converts YAML to JSON, so you can pipe it into jq.
+xh: xh --offline url prints the request it would send without sending it. xh :3000/path hits localhost.
+git: git switch - flips back to the previous branch, like cd - for branches.
+git: git add -p and git restore -p let you stage or discard a change one hunk at a time.
+git: git commit --fixup=SHA then git rebase -i --autosquash tidies the history for you.
+git: git reflog is the undo history for HEAD. A lost commit is almost never lost.
+git: git log -S "text" finds the commit that added or removed text. -G does the same for a regex.
+git: git log -L :func:file shows the history of a single function.
+git: git blame -w -C -C ignores whitespace and follows code moved between files.
+git: git worktree add ../name branch checks out another branch without stashing anything.
+git: git bisect run ./test.sh finds the commit that broke it while you get coffee.
+git: git push --force-with-lease refuses to clobber commits you have not seen. Use it over --force.
+git: git commit --amend --no-edit folds staged changes into the last commit.
+git: git diff main...HEAD shows only what this branch changed since it split off.
+git: git stash -u includes untracked files, git stash show -p shows what is in the stash.
+git: git clean -nd is a dry run. Read it before you reach for -f.
+git: git rebase --update-refs moves every branch in a stack when you rebase the top one.
+git: git config rerere.enabled true makes git remember how you resolved a conflict and reuse it.
+git: git -c delta.side-by-side=false show gives a one column diff when the window is narrow.
+git: git log --oneline --graph --all gives a tree of every branch. Alias it if you do this often.
+git: git show branch:path/to/file prints a file from another branch without checking it out.
+gh: gh pr checkout 123 fetches and switches to a pull request, gh pr diff 123 reads it in the terminal.
+gh: gh run watch follows a CI run live, gh run view --log-failed prints only what broke.
+kubectl: k get pods -A --field-selector=status.phase!=Running shows only the pods that are not happy.
+kubectl: k get events --sort-by=.lastTimestamp puts the most recent cluster events at the bottom.
+kubectl: k explain pod.spec.containers.resources is the schema docs, offline.
+kubectl: k logs --previous shows the logs from the container that just crashed.
+kubectl: k logs -f -l app=foo --tail=50 follows every pod matching a label.
+kubectl: k rollout restart deploy/foo bounces a deployment safely, k rollout undo rolls it back.
+kubectl: k diff -f manifest.yaml shows what apply would change before you apply it.
+kubectl: k auth can-i --list shows everything you are allowed to do in this namespace.
+kubectl: k debug -it pod/foo --image=busybox --target=app attaches a throwaway shell to a running pod.
+kubectl: k config set-context --current --namespace=foo stops you typing -n foo forever.
+kubectl: k top pod --containers breaks resource use down per container.
+kubectl: kubectx - flips to the previous context, kubens - does the same for namespaces.
+stern: stern foo tails every pod whose name matches foo, with colours per pod. Better than logs -l.
+k9s: ? shows keys, / filters, :ns jumps to namespaces, l logs, s shell, d describe, y YAML.
+helm: helm template . | k diff -f - previews a chart's effect on the live cluster.
+helm: helm get values release -a shows every value in effect, including defaults.
+helm: helm history release then helm rollback release N undoes a bad upgrade.
+tofu: tf plan -out=tf.plan then tf apply tf.plan applies exactly what you reviewed.
+tofu: tf plan -replace=addr forces a resource to be recreated, the modern taint.
+tofu: tf fmt -recursive formats the whole tree, tf console lets you poke at expressions.
+tofu: tf state list | rg name finds an address before you state mv or import it.
+tofu: tf plan -refresh-only shows drift without proposing any change.
+podman: podman ps -a shows stopped containers too, podman logs -f follows one.
+podman: podman system prune -a --volumes clears out unused images, stopped containers and volumes.
+podman: podman generate kube name turns a running container into Kubernetes YAML.
+k3d: bin/k3d-recreate.sh rebuilds the local cluster from scratch when it is beyond saving.
+just: just --list shows every recipe in the justfile, just --choose picks one with fzf.
+op: op run --env-file=.env -- cmd injects secrets into a command without writing them to disk.
+op: op read op://vault/item/field prints one secret. op inject -i tpl -o out fills a template.
+ssh: ssh-add -l shows which keys the 1Password agent is serving.
+ssh: ssh -G host prints the config ssh will actually use for that host, after all the Match blocks.
+ssh: Enter, then ~. at the start of a line kills a hung ssh session.
+ssh: ssh -J jump target hops through a bastion, ssh -L 8080:localhost:80 host forwards a port.
+paru: paru -Qua lists pending AUR updates, plain paru updates repos and AUR together.
+pacman: pacman -Qdtq lists orphans, pipe it to paru -Rns - to remove them.
+pacman: pacman -Qo /path/to/file says which package owns a file, pacman -F name says which one provides it.
+pacman: pacman -Qe lists what you installed on purpose, and bin/arch-diff.sh compares that to the Archfile.
+pacman: pacman -Ql pkg lists every file a package installed.
+systemd: systemctl --failed lists units that are unhappy, journalctl -b -p err lists errors since boot.
+systemd: journalctl -u unit -f follows a service, add --user for user services.
+systemd: systemd-analyze blame shows what slowed boot down, systemctl --user list-timers shows your timers.
+systemd: systemctl edit unit creates a drop-in override instead of editing the vendor file.
+btrfs: btrfs filesystem usage / shows real space use, df lies on btrfs.
+btrfs: snapper list shows snapshots, snapper diff N..M shows what changed between two of them.
+restic: restic snapshots --latest 3 shows recent backups, restic diff A B shows what changed between two.
+restic: restic check --read-data-subset=5% reads a random slice of the repo to prove it is restorable.
+restic: restic mount /mnt/x lets you browse snapshots as a filesystem and copy single files back.
+shell: ss -tlnp shows what is listening and which process owns it. lsof -i :8080 asks about one port.
+shell: ip -br -c a is the short, coloured version of ip addr.
+shell: lsblk -f shows filesystems, labels and mount points in one view.
+shell: watch -d cmd reruns cmd every two seconds and highlights what changed.
+shell: sort | uniq -c | sort -rn is the standard "what shows up most" pipeline.
+shell: pbcopy and pbpaste are aliased to wl-copy and wl-paste, so macOS muscle memory works.
+shell: timeout 10 cmd kills a command that hangs, xargs -P4 runs four at a time.
+shell: tldr tar gives you the five examples you actually wanted from the man page.
+shell: duf is a readable df, btop is a readable top.
+shell: column -t aligns whitespace separated output into a table.
+starship: starship explain says what every segment of your prompt means, starship timings finds slow ones.
+ghostty: ghostty +list-keybinds shows every binding, ghostty +list-themes previews themes.
+ghostty: Ctrl-Shift-, reloads the config without restarting the terminal.
+nvim: Ctrl-o and Ctrl-i walk the jump list back and forward, gv reselects the last visual selection.
+nvim: :earlier 10m rewinds the file to ten minutes ago. Undo is a tree, not a stack.
+nvim: * searches for the word under the cursor, then cgn and . change the next match one at a time.
+nvim: :checkhealth tells you what is broken in your setup, :Inspect shows highlight groups under the cursor.
+nvim: :g/pattern/d deletes every matching line, :%norm A; appends a semicolon to every line.
+nvim: gx opens the URL under the cursor, :%s/old/new/gc replaces with a confirm step.
+nvim: q then a key records a macro, @@ replays the last one, 10@a runs it ten times.
+claude: Esc twice rewinds the conversation so you can edit an earlier message.
+claude: Shift-Tab cycles permission modes, including plan mode. Plan first on anything non-trivial.
+claude: /clear between unrelated tasks, /compact when a long task is getting heavy.
+claude: claude -c continues the last session in this directory, claude -r lets you pick an old one.
+claude: ! at the start of a prompt runs a shell command and puts the output in context.
+claude: @ in a prompt references a file. Fewer words, better results.

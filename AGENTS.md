@@ -8,7 +8,7 @@ This is a personal dotfiles repository containing shell configurations, terminal
 
 - `zsh/` - Zsh shell configuration files including .zshrc, .zshenv, aliases, and completions
 - `bin/` - Utility scripts for system setup, automation, and development workflows
-- `.config/` - Application configuration files (WezTerm terminal, Starship prompt)
+- `home/` - The chezmoi source state: everything that is placed in `~` (`dot_` prefixed names, `.tmpl` templates, per-OS rules in `home/.chezmoiignore`). Edit here, then run `bin/dotfiles-apply.sh`. Never edit the live copy in `~` instead.
 - `Brewfile` - Homebrew package manager configuration for macOS development tools
 - `requirements.txt` - Python development tools for linting and code quality
 
@@ -18,7 +18,7 @@ This is a personal dotfiles repository containing shell configurations, terminal
 - `.zshenv` - Environment variables and XDG directory configuration
 - `aliases.zsh` - Command aliases including modern CLI tool replacements
 - `wezterm.lua` - Terminal emulator configuration with custom keybindings and themes
-- `.gitconfig` - Git configuration with delta diff viewer and signing setup
+- `home/dot_config/git/config.tmpl` - Git configuration with delta diff viewer and signing setup (installed as `~/.config/git/config`)
 - `.tool-versions` - ASDF version manager configuration for multiple runtime environments
 
 ## Common Development Tasks
