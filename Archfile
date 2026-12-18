@@ -27,6 +27,8 @@ duf                     # disk usage
 fastfetch               # system info
 xh
 glow                    # markdown renderer
+herdr-bin               # AUR: supervise coding agents
+mermaid-ascii-git       # AUR: render Mermaid in the terminal
 just                    # command runner
 plocate                 # locate
 wl-clipboard            # wl-copy/wl-paste — backs pbcopy/pbpaste aliases (Wayland)
@@ -86,6 +88,7 @@ shellcheck
 shfmt
 yamllint
 pre-commit
+openspec                # AUR: OpenSpec CLI
 jq
 go-yq                   # yq
 jsonnet                 # AUR — pin to avoid go-jsonnet/go-jsonnet-git prompts
@@ -106,6 +109,9 @@ slack-desktop            # AUR
 element-desktop
 obsidian
 meld
+herdr-app-bin           # AUR: Herdr desktop app
+herdr-core-bin          # AUR: Herdr desktop runtime
+solidcraft              # AUR: parametric CAD
 haruna                   # media player
 vlc-plugins-all          # vlc
 openra                   # game
