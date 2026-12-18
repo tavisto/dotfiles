@@ -7,6 +7,7 @@ build/
 # Agent and editor state
 AGENTS.md
 CLAUDE.md
+**/.claude/settings.local.json
 GEMINI.md
 .claude/
 .cursor/
