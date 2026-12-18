@@ -17,14 +17,15 @@ brew upgrade         # update everything
 `paru` ships with CachyOS; on plain Arch install it first. Then:
 
 ```sh
-./bin/arch-setup.sh     # full bootstrap: Archfile + Flatfile + services + k3d + ollama
-./bin/arch-install.sh   # packages only (Archfile -> paru --needed)
+./bin/arch-setup.sh     # full workstation bootstrap: both Archfiles + Flatfile + services + k3d + ollama
+./bin/arch-install.sh   # core packages (Archfile -> paru --needed); add --workstation for GUI apps and heavy builds
 ./bin/flatpak-install.sh # flatpak apps only (Flatfile -> Flathub)
-./bin/arch-diff.sh      # show drift between Archfile and installed packages
+./bin/arch-diff.sh      # show drift between the Archfile(s) and installed packages (also takes --workstation)
+./bin/arch-packages.sh  # print the package names from the Archfile(s), one per line
 ./bin/dotfiles-apply.sh # place dotfiles in ~ with chezmoi (shows the diff, asks first)
 ```
 
-`Archfile` tracks pacman/AUR packages (including Neovim language servers) and `Flatfile` tracks Flathub apps — both are the source of truth for a re-image.
+`Archfile` tracks the pacman/AUR packages for a development machine (including Neovim language servers). `Archfile.workstation` adds GUI apps, terminals, fonts, local AI and builds too heavy for a bare dev box. `Flatfile` tracks Flathub apps. Together they are the source of truth for a re-image.
 
 ## Dotfiles
 
@@ -54,7 +55,8 @@ chezmoi re-add            # pull edits made directly in ~ back into home/
 | Path | What it does |
 |---|---|
 | `Brewfile` | Homebrew taps, CLI tools, and cask apps — the single source of truth for `brew bundle` (macOS) |
-| `Archfile` | Arch/CachyOS pacman + AUR packages, including Neovim language servers — source of truth for `arch-install.sh` |
+| `Archfile` | Core Arch/CachyOS pacman + AUR packages for a dev machine, including Neovim language servers; source of truth for `arch-install.sh` |
+| `Archfile.workstation` | GUI apps, terminals, fonts, local AI and long builds; installed with `arch-install.sh --workstation` |
 | `Flatfile` | Flathub application IDs — source of truth for `flatpak-install.sh` |
 | `zsh/` | Shell config: `.zshenv`, `.zshrc`, aliases, login/logout, plus a fortune utility and custom completion |
 | `bin/` | Utility scripts for setup, K8s, Ollama, npm, Git, DNS, and more (see below) |

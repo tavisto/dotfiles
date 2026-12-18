@@ -2,10 +2,11 @@
 #
 # Prove the dotfiles bootstrap works on a fresh CachyOS box, in a container.
 #
-# Usage: test-fresh-arch.sh [-m config|quick|full] [-i] [-k]
-#   -m config  dotfiles only, no tools installed (fastest)
-#   -m quick   config + Archfile packages from the official repos (default)
-#   -m full    config + the whole Archfile through paru, AUR included (slow)
+# Usage: test-fresh-arch.sh [-m config|quick|full|workstation] [-i] [-k]
+#   -m config       dotfiles only, no tools installed (fastest)
+#   -m quick        config + Archfile packages from the official repos (default)
+#   -m full         config + the whole Archfile through paru, AUR included (slow)
+#   -m workstation  full + Archfile.workstation: GUI apps and long source builds (slowest)
 #   -i         no checks: create the user, put the repo in place and drop into fish,
 #              like a fresh install, so you run the bootstrap yourself (ignores -m;
 #              needs a real terminal; the container is deleted when you exit)
@@ -95,10 +96,12 @@ BANNER
         # shellcheck disable=SC2046
         $pacman -S $(grep -v '^#' "$repo/Archfile" | grep -v '^$' | grep -v '# AUR' \
             | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//') || die "Archfile (official repos)"
-    elif [ "$mode" = full ]; then
-        step "Install the whole Archfile through paru"
+    elif [ "$mode" = full ] || [ "$mode" = workstation ]; then
+        step "Install the Archfile through paru ($mode)"
         $pacman -S base-devel paru || die "paru install"
-        run_as_user "$repo/bin/arch-install.sh" || die "arch-install.sh"
+        local flag=""
+        [ "$mode" = workstation ] && flag="--workstation"
+        run_as_user "$repo/bin/arch-install.sh $flag" || die "arch-install.sh"
     fi
 
     step "Apply dotfiles"
@@ -221,8 +224,8 @@ while getopts "m:ki" flag; do
         m) mode=$OPTARG ;;
         k) keep=1 ;;
         i) interactive=1 ;;
-        *) echo "Usage: $0 [-m config|quick|full] [-i] [-k]" >&2; exit 1 ;;
+        *) echo "Usage: $0 [-m config|quick|full|workstation] [-i] [-k]" >&2; exit 1 ;;
     esac
 done
-case "$mode" in config | quick | full) ;; *) echo "Unknown mode: $mode" >&2; exit 1 ;; esac
+case "$mode" in config | quick | full | workstation) ;; *) echo "Unknown mode: $mode" >&2; exit 1 ;; esac
 host "$mode" "$keep" "$interactive"

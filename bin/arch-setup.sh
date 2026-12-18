@@ -14,8 +14,8 @@ fi
 if [ ! -f "$DOTFILES/Archfile" ]; then
     echo "Warning: Archfile not found, skipping package install" >&2
 else
-    echo "Installing packages from Archfile..."
-    "$DOTFILES/bin/arch-install.sh"
+    echo "Installing packages from Archfile and Archfile.workstation..."
+    "$DOTFILES/bin/arch-install.sh" --workstation
 fi
 
 # Install Flatpak apps from Flatfile
