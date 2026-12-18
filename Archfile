@@ -7,6 +7,7 @@
 #   grep -v '^#' Archfile | grep -v '^$' | grep -v '# AUR' | sudo pacman -S --needed -
 
 ## Shell & Prompt
+chezmoi
 starship
 atuin
 zoxide

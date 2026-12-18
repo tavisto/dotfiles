@@ -28,44 +28,9 @@ else
     "$DOTFILES/bin/flatpak-install.sh"
 fi
 
-# Link selected dotfiles into place.
-# On this machine most configs are kept native (fish, .gitconfig, .bashrc, etc.);
-# only these specific paths are symlinked back to the repo. Add a line here if you
-# start tracking another config — do NOT blanket-link everything (that's movin.sh).
-echo "Linking selected dotfiles..."
-link_dotfile() {
-    local src="$DOTFILES/$1" dest="$HOME/${2:-$1}"
-    if [ ! -e "$src" ]; then
-        echo "  skip (missing in repo): $src" >&2
-        return
-    fi
-    if [ -d "$dest" ] && [ ! -L "$dest" ]; then
-        echo "  skip (real dir in the way): $dest" >&2
-        return
-    fi
-    mkdir -p "$(dirname "$dest")"
-    ln -sfn "$src" "$dest"
-    echo "  $dest -> $src"
-}
-
-link_dotfile bin
-link_dotfile .config/starship.toml
-link_dotfile .config/atuin/config.toml
-link_dotfile .config/ghostty/config
-link_dotfile .config/fish/config.fish
-link_dotfile .gitconfig
-link_dotfile .config/git/allowed_signers
-
-# Configure git SSH commit signing via 1Password.
-# The signing key + gpg.format=ssh live in the tracked .gitconfig; only the
-# OS-specific signer path is machine-local, written here into the untracked
-# ~/.config/git/config (which git reads alongside ~/.gitconfig).
-if [ -x /opt/1Password/op-ssh-sign ]; then
-    echo "Configuring git SSH signing program (1Password)..."
-    git config --file "$HOME/.config/git/config" gpg.ssh.program /opt/1Password/op-ssh-sign
-else
-    echo "Note: /opt/1Password/op-ssh-sign not found — skipping git signing setup" >&2
-fi
+# Place dotfiles with chezmoi (source of truth: home/, per-OS rules in home/.chezmoiignore).
+echo "Applying dotfiles..."
+"$DOTFILES/bin/dotfiles-apply.sh"
 
 # Enable Podman socket for k3d compatibility
 if command -v podman >/dev/null 2>&1; then

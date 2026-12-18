@@ -1,0 +1,6 @@
+{{ if eq .chezmoi.os "linux" -}}
+.config/lsd
+.config/wezterm
+{{- else -}}
+.config/fish
+{{- end }}

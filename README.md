@@ -21,10 +21,26 @@ brew upgrade         # update everything
 ./bin/arch-install.sh   # packages only (Archfile -> paru --needed)
 ./bin/flatpak-install.sh # flatpak apps only (Flatfile -> Flathub)
 ./bin/arch-diff.sh      # show drift between Archfile and installed packages
-./bin/movin.sh -b       # link dotfiles into ~ (backs up existing with -b, or -c to clean first)
+./bin/dotfiles-apply.sh # place dotfiles in ~ with chezmoi (shows the diff, asks first)
 ```
 
 `Archfile` tracks pacman/AUR packages (including Neovim language servers) and `Flatfile` tracks Flathub apps — both are the source of truth for a re-image.
+
+## Dotfiles
+
+Dotfiles are managed by [chezmoi](https://www.chezmoi.io/) (a single Go binary: `pacman -S chezmoi`, `brew install chezmoi`, or `sh -c "$(curl -fsLS get.chezmoi.io)"` on Ubuntu). `.chezmoiroot` points chezmoi at `home/`, which holds only what lands in `~`; everything else in the repo root (scripts, package lists, docs) stays out of it.
+
+```sh
+./bin/dotfiles-apply.sh   # preview the diff, confirm, apply (run from your main checkout)
+chezmoi diff              # what would change
+chezmoi re-add            # pull edits made directly in ~ back into home/
+```
+
+- Naming follows chezmoi: `home/dot_config/fish/config.fish` becomes `~/.config/fish/config.fish`; `.tmpl` files are templates (`dot_gitconfig.tmpl` picks the 1Password signer path per OS).
+- Per-OS selection lives in `home/.chezmoiignore` (Linux skips lsd and wezterm, other systems skip fish).
+- `~/bin` is a symlink back to this repo's `bin/` (`home/symlink_bin.tmpl`), so scripts keep finding the repo.
+- The first apply overwrites a differing file at a managed path, which is why the helper shows the diff first. Files chezmoi does not manage are never touched, and a managed file you edited locally prompts instead of being clobbered.
+- Not yet migrated: the legacy bash and zsh files in the repo root, which are retiring (Vikunja: dotfiles project).
 
 ## Prerequisites
 
@@ -95,11 +111,10 @@ Installed and managed via ASDF (see `.tool-versions`):
 | [fastgpt.sh](bin/fastgpt.sh) | Query Kagi FastGPT API, pipe through glow for pretty terminal output |
 | [fix-ollama-mlx.sh](bin/fix-ollama-mlx.sh) | Post-brew-upgrade fix: symlink MLX libraries into ollama's cellar path and restart service |
 | [fix-repo-author.sh](bin/fix-repo-author.sh) | Rewrite old author/committer email across all branches and tags via `git filter-branch` |
-| [install-dotfiles.sh](bin/install-dotfiles.sh) | SCP dotfiles tarball to a remote host and run `movin.sh` to symlink configs |
+| [dotfiles-apply.sh](bin/dotfiles-apply.sh) | Apply the dotfiles in `home/` to `~` with chezmoi: points chezmoi at this checkout, previews the diff, asks before applying (`-y` skips) |
 | [k8s-context-do.sh](bin/k8s-context-do.sh) | List pods by node label, with optional `--context` flag for kubeconfig contexts |
 | [k8s-pods-by-node.sh](bin/k8s-pods-by-node.sh) | Core K8s helper: lists pods per node (excludes DaemonSets), accepts `-c` context flag |
 | [k3d-recreate.sh](bin/k3d-recreate.sh) | Recreate a k3d cluster on rootless Podman with the env var and kubelet feature gate it needs (see [docs/k3d-rootless-podman.md](docs/k3d-rootless-podman.md)) |
-| [movin.sh](bin/movin.sh) | Dotfiles linker — backs up existing files (`-b`) or cleans them (`-c`) before symlinking everything from this repo into `~` |
 | [npm-global-dump.sh](bin/npm-global-dump.sh) | Dumps currently installed global npm packages into a `package.json` for backup/restore |
 | [npm-global.sh](bin/npm-global.sh) | Installs all packages listed in a `package.json` globally (`npm install -g`) |
 | [test-models.sh](bin/test-models.sh) | Benchmark local Ollama models: runs a fibonacci completion prompt, reports latency (ms) and throughput (tokens/sec) |
